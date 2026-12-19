@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STARZ | Supervision centrale</title>
+<style>
+:root{font-family:'Segoe UI',Arial,sans-serif;color:#1c304a;background:#f3f6fa;font-size:14px;line-height:1.5}
+*{box-sizing:border-box}body{margin:0}.wrap{max-width:1520px;margin:auto;padding:26px 30px 45px}
+header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:26px;margin:0;color:#113e7b;letter-spacing:-.4px}h2{font-size:18px;margin:0 0 13px}h3{font-size:16px;margin:14px 0 8px}
+.muted{color:#6b7c92}.small{font-size:12px}.strong{font-weight:700}.flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}
+.logo{border-radius:9px;background:#164d92;color:white;font-size:15px;font-weight:800;padding:7px 10px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-bottom:20px}
+.card{background:#fff;border:1px solid #dbe5ef;border-radius:16px;padding:22px;box-shadow:0 2px 8px #19345508;min-width:0}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:10px}.number{font-size:52px;line-height:1.1;font-weight:800;color:#184b91}
+.kpi-label{font-size:12px;font-weight:700;color:#657c96;letter-spacing:.035em;text-transform:uppercase}
+.status{display:inline-block;padding:5px 12px;border-radius:20px;background:#ecf1f7;color:#3c526d;font-size:12px;font-weight:700}
+.status.good{background:#def6e6;color:#11633a}.status.bad{background:#fee6e6;color:#952e2b}.status.warn{background:#fff0ce;color:#815106}
+.progress{height:10px;border-radius:20px;overflow:hidden;background:#e6edf6;margin-top:10px}.progress div{height:100%;background:#2b68d2;border-radius:20px;transition:width .25s}
+.machine-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px;margin:12px 0 0}.machine-facts div{min-width:0}.machine-facts span{display:block;color:#6f829a;font-size:12px}.machine-facts b{display:block;overflow-wrap:anywhere;font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid #d8e2ef;padding-bottom:9px;margin-bottom:18px}
+nav button{background:transparent;color:#506783;border:0;border-radius:10px;padding:10px 15px;font:inherit;font-weight:600;cursor:pointer}
+nav button.active{background:#164e93;color:white}nav button:hover:not(.active){background:#e4ecf7}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:0 0 16px}.toolbar select,.toolbar input{border:1px solid #bfccdd;border-radius:9px;background:#fff;padding:9px 12px;font:inherit;min-width:155px}.toolbar input{flex:1;max-width:380px}
+.date-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#f8fbff;border:1px solid #d9e4f0;border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.date-toolbar label{display:flex;align-items:center;gap:6px;font-size:13px;color:#526780}.date-toolbar input{font:inherit;border:1px solid #bfccdd;border-radius:8px;padding:7px;max-width:157px;color:#1c304a;background:white}
+.date-toolbar #date-info{flex-basis:100%}
+.filter-panel{background:#f8fbff;border:1px solid #dce6f1;border-radius:12px;padding:12px;margin-bottom:14px}
+.filter-panel .toolbar{margin:0 0 10px}
+.filter-panel .date-toolbar{margin:0;background:#fff}
+.group-toggle{display:flex;align-items:center;gap:6px;color:#536c87;font-size:13px;white-space:nowrap}.group-toggle input{accent-color:#164e93;width:16px;height:16px}.group-row td{background:#eaf1fa;font-weight:700;color:#174678;padding:8px 12px;border-top:2px solid #c7d7ed}
+.btn{background:#fff;border:1px solid #b6c6dd;color:#164b8a;border-radius:9px;padding:8px 12px;font:inherit;font-weight:600;cursor:pointer}.btn:hover{background:#eaf2fc}.btn.primary{background:#1e5ba9;border-color:#1e5ba9;color:#fff}
+.table-wrap{overflow:auto;max-height:650px}table{width:100%;border-collapse:collapse;min-width:870px}th,td{padding:10px 12px;vertical-align:middle;text-align:left;border-bottom:1px solid #e7edf4;font-size:13px}th{position:sticky;top:0;background:#f8fafc;color:#627891;font-size:12px;z-index:1}
+tr.selectable{cursor:pointer}tr.selectable:hover{background:#edf4ff}.empty{text-align:center;color:#788ca3;padding:25px}
+.badge{display:inline-block;padding:2px 9px;border-radius:16px;background:#edf3fa;color:#3e5573;font-size:12px;white-space:nowrap}
+.notice{padding:12px;border-radius:9px;background:#eef5ff;color:#476488;margin:12px 0}.alert{color:#aa3231;overflow-wrap:anywhere}
+.hidden{display:none!important}.drawer{position:fixed;inset:0;background:#11274299;display:flex;justify-content:flex-end;z-index:50}
+.panel{width:min(890px,100vw);height:100%;background:#f8fafc;overflow:auto;padding:25px 30px}.panel>header{background:#f8fafc;position:sticky;top:-25px;padding:8px 0;z-index:2}
+.admin-drawer .panel{width:min(620px,94vw);padding:0}
+.admin-drawer .panel>header{top:0;padding:13px 18px;border-bottom:1px solid #dbe5ef}
+.admin-drawer iframe{display:block;width:100%;height:calc(100vh - 67px);border:0;background:#f3f6fa}
+.detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:18px}.fact{background:white;border:1px solid #e1e8f1;border-radius:10px;padding:12px;min-width:0}.fact span{display:block;font-size:12px;color:#72859e}.fact b{overflow-wrap:anywhere}
+footer{padding:20px 0;color:#697c90;font-size:12px}
+@media(max-width:900px){.cards{grid-template-columns:1fr}.detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){.wrap{padding:16px}.number{font-size:40px}.panel{padding:12px}.detail-grid{grid-template-columns:1fr}}
+
+/* STARZ ADMIN CENTRAL V5: interface ASUS uniquement; moteur/BDD inchanges */
+:root{--navy:#0d2340;--blue:#1d5da9;--canvas:#f2f5fa;--line:#dae3ef}
+body{background:var(--canvas)}.wrap{max-width:1660px;padding:24px 34px 45px}
+header{margin-bottom:20px}h1{color:var(--navy);font-size:27px}.logo{background:#132b50;border-radius:12px;padding:10px 14px;letter-spacing:.08em}
+nav{background:white;border:1px solid var(--line);padding:7px;border-radius:13px;margin-bottom:18px;gap:4px;box-shadow:0 1px 6px #1b3a5909}
+nav button.active{background:#163a71;color:white}nav button{padding:10px 17px}
+body.admin-mode .cards{display:none}
+/* Administration retirée de l'interface STARZ : la gestion reste accessible via Gérer. */
+#admin-card{display:none!important}
+body.admin-mode .wrap{max-width:1530px}
+#admin-card.admin-v5{border:0;background:transparent;box-shadow:none;padding:0}
+.admin-hero{background:linear-gradient(115deg,#102a4f,#164987 75%,#265da0);color:#fff;border-radius:16px;padding:26px 28px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.admin-hero h2{color:#fff;font-size:27px;margin:0 0 5px}.admin-hero p{color:#d2e1f3;margin:0;max-width:780px}
+.admin-v5-brand{font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;color:#a6c5e8;margin-bottom:7px}
+.admin-hero .status{background:#f7fbff;color:#16467c;padding:8px 14px}
+.admin-v5-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:17px}
+.admin-v5-stat{background:white;border:1px solid var(--line);border-radius:13px;padding:16px 18px;min-width:0}
+.admin-v5-stat strong{display:block;font-size:25px;color:#163b71;line-height:1.1;margin:5px 0}
+.admin-v5-stat span{color:#637891;font-size:12px;font-weight:700}.admin-v5-stat small{font-size:11px;color:#8393a6}
+.admin-v5-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.admin-v5-tile{display:block;text-align:left;border:1px solid #d8e4f0;background:white;border-radius:13px;padding:16px 18px;cursor:pointer;color:#1c304a;transition:border-color .15s,transform .15s,box-shadow .15s}
+.admin-v5-tile:hover,.admin-v5-tile.is-selected{border-color:#2865b4;box-shadow:0 3px 13px #1d497b1a;transform:translateY(-1px)}
+.admin-v5-tile b{display:block;font-size:15px;margin-bottom:3px}.admin-v5-tile span{font-size:12px;color:#637891}
+.admin-v5-tile .tile-symbol{float:right;font-size:20px;background:#e9f2ff;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:#16539e}
+.admin-v5-workspace{background:#fff;border:1px solid var(--line);border-radius:15px;padding:22px;box-shadow:0 2px 10px #1b3a5908}
+.admin-v5-workspace h3{font-size:19px;color:#163b71;margin-top:0}
+#admin-editor{border:1px solid #cbddef;background:#f5f9ff!important;border-radius:13px}
+#admin-editor .toolbar label{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:12px;color:#536a87}
+#admin-editor .toolbar input{min-width:140px;max-width:230px}
+#admin-error:not(:empty){margin-top:14px;font-weight:650}
+.admin-v5-note{display:flex;align-items:flex-start;gap:10px;background:#fffaf0;border:1px solid #f1dfb6;color:#785a29;border-radius:12px;padding:13px 16px;margin-top:18px;font-size:12px}
+.admin-v5-note b{color:#59451f}
+.admin-v5-status-mode{font-size:12px;border:1px solid #fff7;padding:7px 11px;border-radius:20px;white-space:nowrap}
+.admin-v5-inline-stats{color:#697f98;font-size:12px;margin:7px 0 12px}
+.admin-v5-readonly{background:#fff1dd;border-color:#efcf8d;color:#84550d}
+@media(max-width:950px){.admin-v5-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-v5-tiles{grid-template-columns:1fr}}
+@media(max-width:580px){.wrap{padding:15px}.admin-v5-summary{grid-template-columns:1fr 1fr}.admin-hero{padding:19px}.admin-hero h2{font-size:22px}.admin-v5-workspace{padding:14px}}
+
+/* STARZ Admin Pro ASUS V6 : operations du module M1 V5 uniquement */
+.admin-pro{margin-top:18px;border:1px solid #d5e0ee;border-radius:15px;background:white;padding:20px}
+.admin-pro h3{margin:0 0 8px;color:#163b71;font-size:19px}
+.admin-pro-grid{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+.admin-pro-form{border:1px solid #d8e4f0;border-radius:12px;background:#f8fbff;padding:17px;margin-top:13px}
+.admin-pro-form h4{margin:0 0 12px;font-size:15px}
+.admin-pro-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;margin:12px 0}
+.admin-pro-fields label{font-weight:600;display:flex;flex-direction:column;gap:5px;font-size:12px;color:#425a76}
+.admin-pro-fields input,.admin-pro-fields select,.admin-pro-fields textarea{font:inherit;border-radius:8px;border:1px solid #b8c9de;padding:9px;background:white;width:100%;min-width:0}
+.admin-pro-warning{background:#fff8e7;color:#72511f;padding:12px;border:1px solid #e8d6b7;border-radius:9px;font-size:12px}
+.admin-pro-output{padding:12px 4px;white-space:pre-wrap;overflow-wrap:anywhere;color:#2e4b6d;font-size:13px}
+.admin-pro-error{color:#a22727;font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere}
+.admin-pro{display:none!important} /* La V7 regroupe la qualite et les bobines dans Gestion complete */
+/* Interface simplifiee : etats discrets et pas de bandeau de verification */
+#admin-help,#admin-indicator,#admin-v5-access{display:none!important}
+</style></head><body class="admin-mode"><div class="wrap">
+<header><div class="flex"><div class="logo">STARZ</div><div><h1>STARZ · Supervision centrale</h1><div class="muted">Commandes, plans, bobines et suivi de production · Centre de gestion ASUS</div></div></div>
+<div class="flex"><span class="muted small" id="last-updated">Connexion aux machines…</span><span class="status" id="overall-status">Initialisation</span></div></header>
+<div class="cards"><div class="card" id="machine-m1"><div class="heading"><div><div class="kpi-label">MACHINE 1 · 1er étage</div><h2>SFTP / 77</h2></div><span class="status" id="status-m1">Connexion…</span></div>
+<div class="flex between"><div><div class="number" id="count-m1">—</div><div class="muted" id="goal-m1">Objectif : —</div></div><div class="muted small" id="update-m1">—</div></div>
+<div class="progress"><div id="progress-m1" style="width:0%"></div></div><div class="machine-facts"><div><span>Commande</span><b id="command-m1">—</b></div><div><span>Plan</span><b id="plan-m1">—</b></div><div><span>Bobine</span><b id="reel-m1">—</b></div><div><span>Type / couleur</span><b id="type-m1">—</b></div></div><div id="error-m1" class="alert small" style="margin-top:8px"></div></div>
+<div class="card" id="machine-m2"><div class="heading"><div><div class="kpi-label">MACHINE 2 · RDC</div><h2>6 / AU</h2></div><span class="status" id="status-m2">Connexion…</span></div>
+<div class="flex between"><div><div class="number" id="count-m2">—</div><div class="muted" id="goal-m2">Objectif : —</div></div><div class="muted small" id="update-m2">—</div></div>
+<div class="progress"><div id="progress-m2" style="width:0%"></div></div><div class="machine-facts"><div><span>Commande</span><b id="command-m2">—</b></div><div><span>Plan</span><b id="plan-m2">—</b></div><div><span>Bobine</span><b id="reel-m2">—</b></div><div><span>Type / couleur</span><b id="type-m2">—</b></div></div><div id="error-m2" class="alert small" style="margin-top:8px"></div></div></div>
+<nav id="tabs" aria-label="Navigation STARZ"><button class="active" data-tab="plans">Suivi des plans</button><button data-tab="commands">Commandes</button><button data-tab="reels">Bobines</button></nav>
+<div class="card hidden" id="catalog-card"><div class="filter-panel" aria-label="Filtres du tableau"><div class="toolbar"><select id="machine-filter" aria-label="Machine"><option value="all">Les 2 machines</option><option value="m1">Machine 1 · 1er étage</option><option value="m2">Machine 2 · RDC</option></select>
+<input id="search" placeholder="Rechercher commande, plan, bobine…" autocomplete="off">
+<select id="status-filter" aria-label="Statut"><option value="">Tous les statuts</option><option value="TERMINE">Terminé</option><option value="EN_COURS">En cours</option><option value="EN_ATTENTE">En attente</option><option value="SUSPENDU">Suspendu</option></select>
+<select id="sort-filter" aria-label="Trier les plans" class="hidden">
+<option value="recent">Activité récente (si disponible)</option>
+<option value="plan_desc">Derniers numéros de plan ↓</option>
+<option value="plan_asc">Premiers numéros de plan ↑</option>
+<option value="type">Type / couleur</option>
+<option value="color">Couleur</option>
+<option value="length_desc">Longueur ↓</option>
+<option value="length_asc">Longueur ↑</option>
+<option value="command_desc">Commande / plan ↓</option>
+<option value="command_asc">Commande / plan ↑</option>
+<option value="status">Statut (en cours d'abord)</option>
+</select>
+<select id="sort-plan" aria-label="Trier par numéro de plan">
+<option value="none">Numéro plan · sans tri</option>
+<option value="desc" selected>Numéro plan · derniers</option>
+<option value="asc">Numéro plan · premiers</option>
+</select>
+<select id="filter-type" aria-label="Filtrer par type">
+<option value="">Tous les types</option>
+</select>
+<select id="filter-color" aria-label="Filtrer par couleur"><option value="">Toutes les couleurs</option></select>
+<input id="filter-length" aria-label="Filtrer par longueur" placeholder="Longueur (ex. 15 ou 15,5)" autocomplete="off" list="length-options">
+<datalist id="length-options"></datalist>
+<label class="group-toggle" id="group-toggle"><input type="checkbox" id="group-command" checked> Regrouper par commande</label>
+<span id="row-count" class="muted small"></span><button class="btn" type="button" id="reset-catalog-filters">Tout effacer</button><button class="btn" id="export-csv">Exporter CSV</button><button class="btn" id="refresh">Actualiser</button></div>
+<div class="date-toolbar" id="date-filter-panel" role="group" aria-label="Filtrer l'historique par dates">
+  <span class="muted strong">Filtrer par date de production</span>
+  <label>Du <input type="date" id="date-from" aria-label="Date debut"></label>
+  <label>Au <input type="date" id="date-to" aria-label="Date fin"></label>
+  <button class="btn" type="button" id="date-today">Aujourd'hui</button>
+  <button class="btn" type="button" id="date-yesterday">Hier</button>
+  <button class="btn" type="button" id="date-week">Cette semaine</button>
+  <button class="btn" type="button" id="date-all">Toutes dates</button>
+  <div class="muted small" id="date-info">Sans filtre : tous les plans.</div>
+</div>
+</div>
+<div id="sort-note" class="muted small" style="margin-bottom:8px"></div><div id="catalog-warning" class="alert small"></div><h2 id="table-title">Historique des plans</h2><div id="main-table" class="table-wrap"></div>
+<div id="events-bar" class="notice hidden"><div class="flex"><span>Pour les événements, choisis la machine et saisis le numéro du plan.</span><button class="btn primary" id="load-events">Charger le journal</button></div></div></div>
+<section id="admin-card" class="admin-v5" aria-label="Administration STARZ ASUS">
+ <div class="admin-hero"><div><div class="admin-v5-brand">STARZ ELECTRONICS · POSTE ASUS</div><h2>Centre d'administration</h2>
+ <p>Gérer les données de fabrication depuis un seul écran. Les corrections sont contrôlées par chaque machine et les quantités réelles restent protégées.</p></div>
+ <div class="flex"><button type="button" class="btn primary" id="admin-open-workspace">Modifier depuis STARZ · Gérer</button></div>
+ <div class="flex"><span class="admin-v5-status-mode" id="admin-v5-access">Vérification du mode d'accès…</span><span class="status warn" id="admin-indicator">Vérification…</span></div></div>
+ <div class="admin-v5-summary" aria-label="Indicateurs d'administration">
+   <div class="admin-v5-stat"><span>Machines joignables</span><strong id="admin-v5-connected">—</strong><small>Sur 2 machines</small></div>
+   <div class="admin-v5-stat"><span>Commandes recensées</span><strong id="admin-v5-orders">—</strong><small>Dans les catalogues accessibles</small></div>
+   <div class="admin-v5-stat"><span>Plans en attente</span><strong id="admin-v5-pending">—</strong><small>Statut EN_ATTENTE / A_CREER</small></div>
+   <div class="admin-v5-stat"><span>Bobines enregistrées</span><strong id="admin-v5-reels">—</strong><small>Dans les catalogues accessibles</small></div>
+ </div>
+ <div class="admin-v5-tiles" aria-label="Choisir la gestion">
+   <button type="button" class="admin-v5-tile is-selected" data-admin-select="plan"><span class="tile-symbol">▤</span><b>Gestion des plans</b><span>Ajouter, modifier et supprimer les plans depuis ASUS</span></button>
+   <button type="button" class="admin-v5-tile" data-admin-select="command"><span class="tile-symbol">▣</span><b>Gestion des commandes</b><span>Créer, corriger et supprimer des commandes et leur répartition</span></button>
+   <button type="button" class="admin-v5-tile" data-admin-select="reel"><span class="tile-symbol">◉</span><b>Gestion des bobines</b><span>Créer, modifier et supprimer les fiches bobines et leurs statuts</span></button>
+ </div>
+ <div class="admin-v5-workspace">
+ <div class="heading"><div><h3 id="admin-v5-title">Modifier un plan</h3><div class="muted small">Sélectionner une machine puis une ligne du tableau pour afficher les actions disponibles.</div></div></div>
+ <div class="notice" id="admin-help">Les agents des machines doivent autoriser explicitement les opérations. Aucune modification n'est possible tant qu'ils ne sont pas prêts.</div>
+ <div class="toolbar">
+  <select id="admin-machine"><option value="m1">Machine 1 · 1er étage</option><option value="m2">Machine 2 · RDC</option></select>
+  <select id="admin-type"><option value="plan">Plans</option><option value="command">Commandes</option><option value="reel">Bobines</option></select>
+  <select id="admin-status-filter" aria-label="Filtrer par état"><option value="">Tous les états</option></select>
+  <label class="group-toggle" id="admin-archive-filter"><input type="checkbox" id="admin-show-archives"> Afficher les archives</label>
+  <input id="admin-filter" placeholder="Rechercher un plan (ex. 48848-24)">
+  <button class="btn" id="admin-refresh">Actualiser</button>
+ </div>
+ <div class="muted small" id="admin-machine-status"></div>
+  <div class="table-wrap" id="admin-table"></div>
+  <div id="admin-action-result" role="status" aria-live="polite" style="font-size:12px;margin-top:8px;color:#205c39"></div>
+ <div class="card hidden" id="admin-editor" style="margin-top:18px;box-shadow:none;background:#f8fafc">
+  <h3 id="admin-edit-title">Modifier</h3><div class="muted small" id="admin-edit-status"></div>
+  <div class="toolbar" id="admin-fields" style="margin-top:12px"></div>
+  <div class="flex"><button class="btn primary" id="admin-save">Gestion complète</button><button class="btn danger" id="admin-delete-full" type="button">Supprimer</button><button class="btn" id="admin-archive-command">Archiver la commande</button><button class="btn" id="admin-cancel-plan">Annuler le plan non commencé</button><button class="btn" id="admin-close-plan">Terminer le plan</button><button class="btn" id="admin-close">Fermer</button></div>
+  <p class="alert small" id="admin-error"></p>
+  <div class="muted small">Les sessions et les comptages caméra restent intacts. Utiliser la Gestion complète M1 / M2 pour modifier ou supprimer les fiches opérationnelles.</div>
+ </div>
+ </div>
+  <div class="admin-v5-note"><span aria-hidden="true">ⓘ</span><div><b>Gestion complète M1 / M2 :</b> utilisez le bouton bleu ci-dessus pour ajouter, modifier et supprimer. Les sessions caméra restent conservées.</div></div>
+
+<div class="admin-pro" id="admin-pro">
+  <h3>Gestion avancée M1 · Qualité et bobines</h3>
+  <div class="muted small">Opérations vérifiées et journalisées par l'agent M1 V5. Sur ASUS uniquement. Les commandes, les sessions et les comptages caméra sont préservés.</div>
+  <div class="admin-pro-grid">
+    <button type="button" class="btn" id="pro-open-quality">Corriger les défauts / le réel</button>
+    <button type="button" class="btn" id="pro-open-profile">Créer une fiche bobine</button>
+    <button type="button" class="btn" id="pro-open-inspect">Vérifier une suppression</button>
+  </div>
+  <div id="pro-quality" class="admin-pro-form hidden">
+    <h4>Correction d'un contrôle qualité clôturé</h4>
+    <div class="admin-pro-warning">Le compteur caméra reste inchangé. L'ancienne et la nouvelle valeur sont conservées automatiquement dans le journal.</div>
+    <div class="admin-pro-fields">
+      <label>Numéro de plan<input id="pro-q-wo" placeholder="Ex. 48848-24" maxlength="100" autocomplete="off"></label>
+      <label>&nbsp;<button type="button" class="btn" id="pro-q-load">Charger le contrôle réel</button></label>
+    </div>
+    <div id="pro-q-current" class="admin-pro-output"></div>
+    <div class="admin-pro-fields">
+      <label>Nouvelle quantité réelle<input id="pro-q-real" type="number" min="0" step="1" disabled></label>
+      <label>Nouveau nombre de défauts<input id="pro-q-defects" type="number" min="0" step="1" disabled></label>
+    </div>
+    <button type="button" class="btn primary" id="pro-q-save" disabled>Enregistrer la correction qualité</button>
+  </div>
+  <div id="pro-profile" class="admin-pro-form hidden">
+    <h4>Créer une fiche administrative de bobine</h4>
+    <div class="admin-pro-warning">La fiche est enregistrée dans la base de gestion M1, pas dans <code>desktop_reels.json</code> : le scanner ne sera pas mis à jour par cette action. Les fiches existantes ne sont pas encore consultables dans ce panneau.</div>
+    <div class="admin-pro-fields">
+      <label>Code-barres unique<input id="pro-r-code" maxlength="120" placeholder="Code scanné exact" autocomplete="off"></label>
+      <label>Référence fournisseur<input id="pro-r-ref" maxlength="120"></label>
+      <label>Type de câble<input id="pro-r-type" maxlength="120" placeholder="Ex. SFTP"></label>
+      <label>Couleur<input id="pro-r-color" maxlength="120" placeholder="Ex. BLEU"></label>
+      <label>Emplacement<input id="pro-r-location" maxlength="120" placeholder="Ex. Magasin A"></label>
+      <label>Statut<select id="pro-r-status"><option>DISPONIBLE</option><option>EN_UTILISATION</option><option>EPUISEE</option><option>SORTIE</option><option>ANNULEE</option></select></label>
+      <label>Notes<input id="pro-r-notes" maxlength="500"></label>
+    </div>
+    <button type="button" class="btn primary" id="pro-r-save">Créer la fiche sur M1</button>
+  </div>
+  <div id="pro-inspect" class="admin-pro-form hidden">
+    <h4>Inspection avant suppression réelle</h4>
+    <div class="admin-pro-warning">Lecture seule : cette étape ne supprime ni commande, ni plan, ni session. M1 liste les blocages et les dépendances historiques.</div>
+    <div class="admin-pro-fields">
+      <label>Type d'objet<select id="pro-d-kind"><option value="plan">Plan</option><option value="command">Commande</option></select></label>
+      <label>Code exact<input id="pro-d-key" maxlength="120" placeholder="Plan ou commande" autocomplete="off"></label>
+    </div>
+    <button type="button" class="btn" id="pro-d-run">Vérifier les dépendances sur M1</button>
+    <div id="pro-d-result" class="admin-pro-output"></div>
+  </div>
+  <div id="pro-message" class="admin-pro-error" role="status" aria-live="polite"></div>
+</div>
+</section>
+<footer>Les quantités caméra, réelles validées et défauts sont distincts. Les chiffres en direct proviennent du moteur STARZ; les historiques restent stockés sur chaque machine. L'ASUS ne pilote pas la production.</footer>
+</div><div id="drawer" class="drawer hidden" role="dialog" aria-modal="true"><div class="panel"><header><div><h2 id="detail-title">Détail</h2><div id="detail-sub" class="muted small"></div></div><button class="btn" id="close-detail">Fermer ×</button></header><div id="detail-body"></div></div></div>
+<div id="admin-drawer" class="drawer admin-drawer hidden" role="dialog" aria-modal="true" aria-label="Modifier la fiche STARZ"><div class="panel"><header><div><h2 id="admin-drawer-title">Modifier la fiche</h2><div id="admin-drawer-sub" class="muted small"></div></div><button class="btn" id="close-admin-drawer">Fermer ×</button></header><iframe id="admin-drawer-frame" title="Gestion de la fiche STARZ"></iframe></div></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), text=(id,v)=>$(id).textContent=val(v), val=v=>v===undefined||v===null||v===''?'—':String(v);
+const machineName=m=>m==='m1'?'Machine 1 · 1er étage':'Machine 2 · RDC';
+const n=x=>x==null?'—':Number(x).toLocaleString('fr-FR');
+const fmt=x=>!x?'—':String(x).replace('T',' ').slice(0,19);
+const duration=x=>{
+ if(x==null||!Number.isFinite(Number(x)))return '—';
+ const total=Math.max(0,Math.round(Number(x)));
+ const hours=Math.floor(total/3600),minutes=Math.floor((total%3600)/60),seconds=total%60;
+ if(hours>0)return hours+' h '+String(minutes).padStart(2,'0')+' min';
+ if(minutes>0)return minutes+' min '+String(seconds).padStart(2,'0')+' s';
+ return seconds+' s';
+};
+const state={snap:{},catalog:{m1:{commands:[],plans:[],reels:[]},m2:{commands:[],plans:[],reels:[]}},tab:'plans',rows:[],events:[],admin:{machines:{m1:{ready:false,reason:'Non configuree'},m2:{ready:false,reason:'Non configuree'}},csrf:''},selectedAdmin:null};
+const node=(tag,textValue,cls)=>{let e=document.createElement(tag);if(textValue!==undefined)e.textContent=val(textValue);if(cls)e.className=cls;return e};
+function empty(parent,message){parent.replaceChildren(node('div',message,'empty'))}
+async function api(path){let r=await fetch(path,{cache:'no-store'});let obj=await r.json();if(!r.ok||obj.error)throw new Error(obj.error||'HTTP '+r.status);return obj}
+function liveRender(m,rec){let s=$('status-'+m);if(!rec||!rec.ok){s.textContent='Hors ligne';s.className='status bad';text('count-'+m,'—');text('goal-'+m,'Objectif : —');text('update-'+m,'—');text('command-'+m,'—');text('plan-'+m,'—');text('reel-'+m,'—');text('type-'+m,'—');text('error-'+m,rec?.message||'Aucune donnée');$('progress-'+m).style.width='0%';return}
+ let d=rec.data||{},st=d.state||{},o=d.order||{},cmd=d.command||{};s.textContent=st.error?'Erreur':st.count_uncertain?'À vérifier':st.active?'Production':'Arrêt / pause';s.className='status '+(st.error?'bad':st.count_uncertain?'warn':st.active?'good':'');
+ text('count-'+m,n(st.cables));text('goal-'+m,'Objectif : '+val(o.target));text('update-'+m,'Reçu : '+rec.received_at?.slice(11,19));
+ text('plan-'+m,o.wo);text('command-'+m,o.code);text('reel-'+m,o.reel);text('type-'+m,[cmd.type_cable,cmd.couleur].filter(Boolean).join(' / ')||'—');
+ text('error-'+m,st.error|| (st.count_uncertain?'Vérification du compte nécessaire':'') );
+ let goal=Number(o.target)||0,cnt=Number(st.cables)||0;$('progress-'+m).style.width=(goal?Math.min(100,Math.max(0,cnt/goal*100)):0)+'%';}
+async function loadLive(){try{let d=await api('/api/overview');let ok=0;for(const m of ['m1','m2']){state.snap[m]=d.machines?.[m];liveRender(m,state.snap[m]);if(state.snap[m]?.ok)ok++}if(state.tab==='admin')refreshAdminV5();text('last-updated','Actualisé '+new Date().toLocaleTimeString('fr-FR'));
+ let x=$('overall-status');x.textContent=ok===2?'2 machines accessibles':ok===1?'1 machine accessible':'Machines indisponibles';x.className='status '+(ok===2?'good':ok===1?'warn':'bad');}
+ catch(e){text('last-updated','Erreur de connexion au tableau de bord');text('overall-status',e.message)}}
+async function loadCatalog(){try{let d=await api('/api/catalog');let msgs=[];for(const m of ['m1','m2']){let rec=d.machines?.[m];if(rec?.ok)state.catalog[m]=rec.data;else msgs.push(machineName(m)+' : '+(rec?.message||'Indisponible'))}text('catalog-warning',msgs.join(' | '));if(state.tab==='admin')renderAdmin();else renderTable()}
+ catch(e){text('catalog-warning','Historique indisponible : '+e.message)}}
+function tabChange(tab){state.tab=tab;document.body.classList.toggle('admin-mode',tab==='admin');document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));$('catalog-card').classList.toggle('hidden',tab==='admin');$('admin-card').classList.toggle('hidden',tab!=='admin');if(tab==='admin'){loadAdmin();renderAdmin();return;}$('events-bar').classList.toggle('hidden',tab!=='events');$('status-filter').value='';$('status-filter').classList.toggle('hidden',!['plans','commands','reels'].includes(tab));$('date-filter-panel').classList.toggle('hidden',!['plans','commands','reels','events'].includes(tab));$('sort-filter').classList.toggle('hidden',true);for(const id of ['sort-plan','filter-type','filter-color','filter-length'])$(id).classList.toggle('hidden',tab!=='plans');$('group-toggle').classList.toggle('hidden',tab!=='plans');$('sort-note').classList.toggle('hidden',tab!=='plans');$('search').classList.remove('hidden');$('search').value='';$('search').placeholder=tab==='events'?'Numéro de plan exact (ex. 48779-41)':tab==='plans'?'Numéro du plan ou de la commande…':tab==='commands'?'Numéro de commande…':tab==='reels'?'Bobine ou plan…':'Rechercher…';renderTable()}
+const fields={plans:[['Machine','machineLabel'],['Plan','wo'],['Commande','code'],['Type / couleur','typeLabel'],['Bobines','reels'],['Longueur (m)','length'],['Objectif','target'],['Détectés','detected'],['Réels validés','real'],['Défauts','faults'],['Bons','good'],['Statut','status'],['Dernière activité','last_activity']],
+ commands:[['Machine','machineLabel'],['Commande','code'],['Type / couleur','typeLabel'],['Objectif','total'],['Plans terminés','completed'],['Plans total','nb_plans'],['Détectés','detected'],['Conformes validés','good'],['Défauts validés','defects'],['Statut','status']],
+ reels:[['Machine','machineLabel'],['Bobine','reel'],['Statut','status'],['Plans associés','plans'],['Sessions','sessions'],['Câbles sessions','session_cables'],['Dernière utilisation','last_used']],
+ events:[['Machine','machineLabel'],['Date','time'],['Type','kind'],['Plan','wo'],['Message','message']]};
+function taggedRows(tab){let list=[];for(const m of ['m1','m2'])for(const it of state.catalog[m]?.[tab]||[]){list.push({...it,_machine:m,machineLabel:machineName(m),typeLabel:[it.type_cable,it.couleur].filter(Boolean).join(' / ')||'—'})}return list}
+// STARZ_TRI_PLANS_ASUS_V2 : aucune modification aux donnees ni aux moteurs des machines.
+const planCollator = new Intl.Collator('fr',{numeric:true,sensitivity:'base'});
+function naturalCmp(a,b){return planCollator.compare(String(a??''),String(b??''))}
+function planRank(s){let x=String(s||'').trim().toUpperCase().replace(/\s+/g,'_');
+ if(x==='EN_COURS'||x==='ACTIVE')return 0;
+ if(x==='A_VERIFIER'||x==='INTERROMPUE'||x==='SUSPENDU'||x==='SUSPENDUE')return 1;
+ if(x==='TERMINE'||x==='TERMINEE')return 2;
+ if(x==='EN_ATTENTE')return 3;
+ return 4;
+}
+function activityDate(r){
+ // Ces champs peuvent etre presents dans de futures versions des catalogues.
+ // Ne jamais substituer la date de rafraichissement du serveur a la date de production.
+ const values=[r.last_activity,r.last_activity_at,r.last_used,r.last_session_end,r.last_session_start,r.date_cloture,r.date_controle];
+ for(const value of values){if(typeof value==='string'&&/^\d{4}-\d\d-\d\d/.test(value))return value}
+ return '';
+}
+function planIndex(r){let id=String(r.wo||'');let match=id.match(/-(\d+)$/);return match?BigInt(match[1]):null}
+function compareIndices(a,b,descending){let x=planIndex(a),y=planIndex(b);
+ if(x!==null&&y!==null&&x!==y)return (x>y?1:-1)*(descending?-1:1);
+ return naturalCmp(a.wo,b.wo)*(descending?-1:1);
+}
+function statusCompare(a,b){return planRank(a.status)-planRank(b.status)}
+function recentCompare(a,b){let x=activityDate(a),y=activityDate(b);if(x&&y&&x!==y)return x>y?-1:1; if(x&&!y)return -1;if(y&&!x)return 1;return 0}
+function groupOf(r){return String(r._machine||'')+'|'+String(r.code||r.wo||'')}
+function sortRows(rows,tab){
+ if(tab!=='plans'){
+   rows.sort((a,b)=>{let x=String(a.start||a.time||a.last_activity||a.last_used||a.wo||a.code||'');let y=String(b.start||b.time||b.last_activity||b.last_used||b.wo||b.code||'');return y.localeCompare(x,'fr',{numeric:true})});
+   return rows;
+ }
+ const mode=$('sort-filter').value;
+ const planFields=[
+  ['sort-plan','plan']
+ ];
+ const activePlanFields=planFields.filter(([id])=>$(id).value!=='none');
+ if(tab==='plans'&&activePlanFields.length){
+  const comparePlanField=(a,b,key,direction)=>{
+   let av,bv;
+   if(key==='plan'){return compareIndices(a,b,direction==='desc')||naturalCmp(a._machine,b._machine)}
+   if(key==='type'){av=String(a.type_cable||'');bv=String(b.type_cable||'')}
+   else if(key==='color'){av=String(a.couleur||'');bv=String(b.couleur||'')}
+   else if(key==='length'){av=Number(a.length)||0;bv=Number(b.length)||0;return av===bv?0:(av<bv?-1:1)*(direction==='desc'?-1:1)}
+   else if(key==='status'){av=planRank(a.status);bv=planRank(b.status);return av===bv?0:(av<bv?-1:1)*(direction==='desc'?-1:1)}
+   const cmp=naturalCmp(av,bv);
+   return cmp*(direction==='desc'?-1:1);
+  };
+  rows.sort((a,b)=>{
+   for(const [id,key] of activePlanFields){const cmp=comparePlanField(a,b,key,$(id).value);if(cmp)return cmp}
+   return naturalCmp(a.wo,b.wo);
+  });
+  return rows;
+ }
+ const grouped=$('group-command').checked;
+ const groups=new Map();
+ for(const r of rows){let key=groupOf(r);let g=groups.get(key);
+   if(!g){g={rank:planRank(r.status),date:activityDate(r),code:String(r.code||''),machine:r._machine};groups.set(key,g)}
+   g.rank=Math.min(g.rank,planRank(r.status));if(activityDate(r)>g.date)g.date=activityDate(r);
+ }
+ const groupCompare=(a,b)=>{
+   const x=groups.get(groupOf(a)),y=groups.get(groupOf(b));
+   // Priorite aux commandes en cours pour le mode par defaut.
+   if(mode==='recent'||mode==='status'){
+     if(x.rank!==y.rank)return x.rank-y.rank;
+     if(mode==='recent'&&x.date&&y.date&&x.date!==y.date)return x.date>y.date?-1:1;
+     if(mode==='recent'&&Boolean(x.date)!==Boolean(y.date))return x.date?-1:1;
+   }
+   const cmd=naturalCmp(x.code,y.code);
+   if(cmd)return mode==='command_asc'?cmd:-cmd;
+   return naturalCmp(x.machine,y.machine);
+ };
+ rows.sort((a,b)=>{
+   if(grouped&&groupOf(a)!==groupOf(b))return groupCompare(a,b);
+   if(mode==='recent'||mode==='status'){
+     const byStatus=statusCompare(a,b);if(byStatus)return byStatus;
+     if(mode==='recent'){const byDate=recentCompare(a,b);if(byDate)return byDate;}
+   }
+   if(mode==='type'){
+     const byType=naturalCmp(a.type_cable||'',b.type_cable||'');if(byType)return byType;
+     const byColor=naturalCmp(a.couleur||'',b.couleur||'');if(byColor)return byColor;
+   }
+   if(mode==='color'){const byColor=naturalCmp(a.couleur||'',b.couleur||'');if(byColor)return byColor}
+   if(mode==='length_desc'||mode==='length_asc'){
+     const al=Number(a.length)||0,bl=Number(b.length)||0;
+     if(al!==bl)return mode==='length_desc'?bl-al:al-bl;
+   }
+   if(!grouped){const byCmd=naturalCmp(a.code||'',b.code||'');if(byCmd)return mode==='command_asc'?byCmd:-byCmd;}
+   // Plans en attente : afficher le prochain numero en premier. Les autres : derniers numeros d'abord.
+   const ascending=mode==='command_asc'||mode==='plan_asc'||((mode==='recent'||mode==='status')&&planRank(a.status)===3);
+   if(mode==='plan_asc'||mode==='plan_desc')return compareIndices(a,b,mode==='plan_desc')||naturalCmp(a._machine,b._machine);
+   return compareIndices(a,b,!ascending)||naturalCmp(a._machine,b._machine);
+ });
+ return rows;
+}
+function localDay(d){const z=x=>String(x).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())}
+function isoDay(v){let s=String(v||'');return /^\d{4}-\d{2}-\d{2}/.test(s)?s.slice(0,10):''}
+function eventDays(r){let stamps=Array.isArray(r.activity_days)?r.activity_days.map(isoDay).filter(Boolean):[];
+ if(Array.isArray(r.activity_days))return [...new Set(stamps)];
+ if(state.tab==='events')return [isoDay(r.time||r.date)].filter(Boolean);
+ // Repli si ancienne version du catalogue : pas de date inventee.
+ return [isoDay(r.last_activity||r.last_used||r.last_session_end||r.last_session_start||r.date_controle||r.date_cloture)].filter(Boolean);
+}
+function dateRange(){return {from:$('date-from').value,to:$('date-to').value}}
+function dateMatch(r){let {from,to}=dateRange();if(!from&&!to)return true;
+ return eventDays(r).some(x=>(!from||x>=from)&&(!to||x<=to));}
+function updateDateInfo(before,after,withoutDates){let {from,to}=dateRange();const e=$('date-info');
+ if(!from&&!to){e.textContent='Sans filtre de date : tous les enregistrements.';return}
+ e.textContent=after+' / '+before+' enregistrements avec activité entre '+(from||'début')+' et '+(to||'aujourd’hui')+'. '+
+ (withoutDates?withoutDates+' sans date de production connue (exclus). ':'')+
+ 'Les quantités affichées sont les totaux des plans, pas uniquement celles de la période.';
+}
+function syncStatusFilter(){
+ const filter=$('status-filter'),previous=filter.value,tab=state.tab;
+ const statusValues=tab==='plans'?['EN_COURS','TERMINE','EN_ATTENTE','SUSPENDU']:['plans','commands','reels'].includes(tab)
+   ? [...new Set(taggedRows(tab).map(r=>String(r.status||'').trim()).filter(Boolean))].sort()
+   : [];
+ filter.replaceChildren();
+ const all=node('option','Tous les statuts');all.value='';filter.append(all);
+ for(const value of statusValues){const option=node('option',value.replaceAll('_',' '));option.value=value;filter.append(option)}
+ filter.value=statusValues.includes(previous)?previous:'';
+}
+function syncPlanFilterOptions(){
+ const machine=$('machine-filter').value;
+ const rows=taggedRows('plans').filter(r=>machine==='all'||r._machine===machine);
+ const populate=(id,field,allLabel)=>{
+  const select=$(id),previous=select.value;
+  const values=[...new Set(rows.map(r=>String(r[field]||'').trim()).filter(Boolean))].sort((a,b)=>naturalCmp(a,b));
+  select.replaceChildren();
+  const all=node('option',allLabel);all.value='';select.append(all);
+  for(const value of values){const option=node('option',value);option.value=value;select.append(option)}
+  select.value=values.includes(previous)?previous:'';
+ };
+ populate('filter-type','type_cable','Tous les types');
+ const colorSelect=$('filter-color'),previousColor=colorSelect.value;
+ const colors=[...new Map(rows.map(r=>String(r.couleur||'').trim()).filter(v=>v&&v.toUpperCase()!=='NONE').map(v=>[v.toUpperCase(),v])).values()].sort((a,b)=>naturalCmp(a,b));
+ colorSelect.replaceChildren();
+ const all=node('option','Toutes les couleurs');all.value='';colorSelect.append(all);
+ for(const value of colors){const option=node('option',value.charAt(0)+value.slice(1).toLowerCase());option.value=value.toUpperCase();colorSelect.append(option)}
+ colorSelect.value=colors.some(v=>v.toUpperCase()===previousColor)?previousColor:'';
+ const lengthList=$('length-options');lengthList.replaceChildren();
+ for(let i=1;i<=30;i++)lengthList.append(node('option',String(i)));
+}
+function parseLengthFilter(value){
+ const normalized=String(value||'').trim().toLowerCase().replace(/\s*m\s*$/,'').replace(',','.').replace(/\s+/g,'');
+ if(!normalized||!/^\d+(?:\.\d+)?$/.test(normalized))return null;
+ return Number(normalized);
+}
+function renderTable(){let tab=state.tab,labels={plans:'Historique des plans',commands:'Historique des commandes',reels:'Bobines utilisées',events:'Événements et erreurs'};text('table-title',labels[tab]);let list=tab==='events'?[...state.events]:taggedRows(tab);
+ const m=$('machine-filter').value,query=$('search').value.trim().toLowerCase(),status=$('status-filter').value;
+ syncStatusFilter();
+ if(tab==='plans')syncPlanFilterOptions();
+ if(m!=='all')list=list.filter(r=>r._machine===m);
+ if(['plans','commands','reels'].includes(tab)&&status)list=list.filter(r=>r.status===status);
+ if(tab==='plans'){
+  const type=$('filter-type').value,color=$('filter-color').value,length=$('filter-length').value;
+  if(type)list=list.filter(r=>String(r.type_cable||'')===type);
+  if(color)list=list.filter(r=>String(r.couleur||'').trim().toUpperCase()===color);
+  if(length){
+   const parsedLength=parseLengthFilter(length);
+   const decimalInput=/[,.]/.test(String(length).replace(/\s*m\s*$/i,''));
+   if(parsedLength===null)list=[];
+   else if(decimalInput)list=list.filter(r=>Math.abs(Number(r.length)-parsedLength)<0.00001);
+   else list=list.filter(r=>Math.floor(Number(r.length))===parsedLength);
+  }
+ }
+ if(query){let q=query.toLowerCase();if(tab==='events')list=list.filter(r=>[r.wo,r.kind,r.message].some(v=>String(v||'').toLowerCase().includes(q)));
+ else list=list.filter(r=>[r.wo,r.code,r.reel,r.typeLabel,r.type_cable,r.couleur,r.length,r.status,...(r.reels||[]),...(r.plans||[])].some(v=>String(v||'').toLowerCase().includes(q)))}
+ const beforeDate=list.length,missingDate=list.filter(r=>eventDays(r).length===0).length;
+ if(['plans','commands','reels','events'].includes(tab)){list=list.filter(dateMatch);updateDateInfo(beforeDate,list.length,missingDate)}
+ sortRows(list,tab);state.rows=list;text('row-count',list.length+' ligne(s)');let parent=$('main-table');parent.replaceChildren();let table=node('table'),thead=node('thead'),tr=node('tr');for(const [title] of fields[tab])tr.append(node('th',title));if(tab!=='events')tr.append(node('th','Gestion'));thead.append(tr);table.append(thead);let body=node('tbody');if(!list.length){let tr=node('tr'),td=node('td',tab==='events'?'Choisir une machine et saisir un plan puis cliquer sur Charger le journal.':'Aucune donnée pour ce filtre.','empty');td.colSpan=fields[tab].length+(tab==='events'?0:1);tr.append(td);body.append(tr)}
+ let lastGroup=null;
+ if(tab==='plans'&&$('sort-plan').value==='none'&&$('sort-filter').value==='recent'){
+  const withDate=list.filter(activityDate).length;
+  text('sort-note',withDate?('Dates disponibles pour '+withDate+' / '+list.length+' plans ; autres plans classés par statut et numéro.'):'Dates de production non transmises dans ce catalogue : classement par statut et numéro de plan (pas un tri chronologique).');
+ }else text('sort-note','');
+ for(const r of list){
+  if(tab==='plans'&&$('group-command').checked){const grp=groupOf(r);if(grp!==lastGroup){
+   let gtr=node('tr'),gtd=node('td','Commande '+val(r.code)+' · '+r.machineLabel,'');
+   gtr.className='group-row';gtd.colSpan=fields[tab].length+1;gtr.append(gtd);body.append(gtr);lastGroup=grp;
+  }}
+  let row=node('tr');if(tab!=='events'){row.className='selectable';row.tabIndex=0;let action=()=>tab==='plans'?showPlan(r._machine,r.wo):tab==='commands'?showCommand(r._machine,r.code):showReel(r._machine,r.reel);row.addEventListener('click',action);row.addEventListener('keydown',e=>{if(e.key==='Enter')action()})}  for(const [,key] of fields[tab]){let value=r[key];if(tab==='plans'&&key==='status'&&r.status==='TERMINE'&&r.real==null)value='TERMINE (sans contrôle validé)';if(tab==='plans'&&key==='length'&&value!==null&&value!==undefined)value=String(value).replace('.',',');if(Array.isArray(value))value=value.join(' / ');let td=node('td',value);row.append(td)}
+  if(tab!=='events'){
+   const cell=node('td'),btn=node('button','Gérer','btn');btn.type='button';
+   btn.addEventListener('click',event=>{event.stopPropagation();
+     const typ=tab==='plans'?'plan':tab==='commands'?'command':'reel';
+     $('admin-machine').value=r._machine;$('admin-type').value=typ;
+     openFullAdmin(r._machine,typ,r);
+   });cell.append(btn);row.append(cell);
+  }body.append(row)}table.append(body);parent.append(table)}
+function openDetail(title,sub){text('detail-title',title);text('detail-sub',sub);$('detail-body').replaceChildren();$('drawer').classList.remove('hidden')}
+function section(title){return node('h3',title)}
+function add(el){$('detail-body').append(el)}
+function facts(items){let root=node('div',undefined,'detail-grid');for(const [name,value] of items){let e=node('div',undefined,'fact');e.append(node('span',name));e.append(node('b',value));root.append(e)}return root}
+function detailTable(columns,rows,callback){let wrap=node('div',undefined,'table-wrap'),table=node('table'),th=node('tr');for(const h of columns)th.append(node('th',h));let head=node('thead');head.append(th);table.append(head);let tb=node('tbody');for(const r of rows){let tr=node('tr');for(let v of callback(r))tr.append(node('td',v));tb.append(tr)}if(!rows.length){let tr=node('tr'),td=node('td','Aucune donnée disponible','empty');td.colSpan=columns.length;tr.append(td);tb.append(tr)}table.append(tb);wrap.append(table);return wrap}
+async function showPlan(machine,wo){openDetail('Plan '+wo,machineName(machine)+' · Chargement…');try{let d=await api('/api/plan?machine='+machine+'&wo='+encodeURIComponent(wo)),p=d.plan||{},c=d.control||{},m=d.metrics||{};text('detail-sub',machineName(machine)+' · Commande '+val(p.code)+' · '+val(d.generated_at));
+ add(section('Production et contrôle'));add(facts([['Plan',p.wo],['Commande',p.code],['Type',p.type_cable],['Couleur',p.couleur],['Longueur',p.length==null?'—':p.length+' m'],['Objectif',p.target],['Compteur caméra',p.detected],['Réels validés',p.real],['Défauts validés',p.faults],['Bons validés',p.good],['Statut du plan',p.status==='TERMINE'&&p.real==null?'TERMINE (sans contrôle validé)':p.status],['Statut du contrôle',p.control_status],['Observation',c.motif],['Contrôle',fmt(c.date_controle)],['Clôture',fmt(c.date_cloture)]]));
+ add(section('Rendement et pauses, si disponibles'));add(facts([['Temps actif',duration(m.active_seconds)],['Temps avec pauses',duration(m.elapsed_seconds)],['Durée des pauses',duration(m.pause_seconds)],['Nombre de pauses',m.pause_count],['Pauses physiques (estimées)',duration(m.physical_pause_seconds)],['Nombre pauses physiques',m.physical_pause_count],['Pauses application',duration(m.app_pause_seconds)],['Nombre pauses application',m.app_pause_count],['Changements de bobine',duration(m.reel_change_seconds)],['Nombre changements',m.reel_change_count],['Rendement sans pauses',m.active_rate==null?'—':Number(m.active_rate).toFixed(1)+' câbles/h'],['Rendement avec pauses',m.global_rate==null?'—':Number(m.global_rate).toFixed(1)+' câbles/h'],['Fiabilité',m.pause_quality]]));
+ add(section('Sessions et bobines'));add(detailTable(['Début','Fin','Bobine','Câbles','Statut','Validée'],d.sessions||[],x=>[fmt(x.start),fmt(x.end),x.reel,x.count,x.status,x.valid===1?'Oui':x.valid===0?'Non':'—']));
+ add(section('Journal et corrections'));add(detailTable(['Date','Événement','Détails'],d.journal||[],x=>[fmt(x.date),x.type,x.details]));
+ add(section('Événements moteur'));add(detailTable(['Date','Type','Message'],d.events||[],x=>[fmt(x.time),x.kind,x.message]));}
+ catch(e){add(node('div','Impossible de charger le plan : '+e.message,'alert'))}}
+function showCommand(machine,code){let d=state.catalog[machine],g=(d.commands||[]).find(x=>x.code===code),plans=(d.plans||[]).filter(x=>x.code===code);openDetail('Commande '+code,machineName(machine));if(g)add(facts([['Type',g.type_cable],['Couleur',g.couleur],['Quantité totale',g.total],['Taille plan',g.taille],['Métrage',g.metrage],['Plans terminés',g.completed+' / '+g.nb_plans],['Détectés',g.detected],['Bons validés',g.good],['Défauts',g.defects],['Statut',g.status]]));add(section('Tous les plans de cette commande'));let table=detailTable(['Plan','Objectif','Détectés','Réels','Défauts','Bobines','Statut'],plans,p=>[p.wo,p.target,p.detected,p.real,p.faults,(p.reels||[]).join(', '),p.status]);table.querySelectorAll('tbody tr').forEach((tr,i)=>{if(i<plans.length){tr.className='selectable';tr.onclick=()=>showPlan(machine,plans[i].wo)}});add(table)}
+async function showReel(machine,reel){
+ let d=state.catalog[machine],r=(d.reels||[]).find(x=>x.reel===reel),plans=(d.plans||[]).filter(x=>(x.reels||[]).includes(reel));
+ openDetail('Bobine '+reel,machineName(machine)+' · Chargement…');
+ try{
+  const details=await Promise.all(plans.map(p=>api('/api/plan?machine='+machine+'&wo='+encodeURIComponent(p.wo))));
+  let detectedCables=0,detectedMeters=0,validatedDetectedCables=0,validatedDetectedMeters=0,realCables=0,realMeters=0;
+  for(const detail of details){
+   const length=Number(detail.plan?.length)||0;
+   const planDetected=Number(detail.plan?.detected)||0;
+   detectedCables+=planDetected;
+   detectedMeters+=planDetected*length;
+   for(const session of detail.sessions||[]){
+    if(String(session.reel||'')!==String(reel))continue;
+    const count=Number(session.count)||0;
+    if(Number(session.valid)===1){
+     validatedDetectedCables+=count;validatedDetectedMeters+=count*length;
+    }
+   }
+   const real=detail.plan?.real;
+   if(real!==null&&real!==undefined&&Number.isFinite(Number(real))){
+    realCables+=Number(real);realMeters+=Number(real)*length;
+   }
+  }
+  const meters=v=>v===null||!Number.isFinite(v)?'—':v.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' m';
+  text('detail-sub',machineName(machine)+' · '+(r?.status||'Statut inconnu'));
+  if(r)add(facts([
+   ['Statut',r.status],['Dernière utilisation',fmt(r.last_used)],['Sessions',r.sessions],
+   ['Câbles détectés par la machine',detectedCables],
+   ['Mètres détectés par la machine',meters(detectedMeters)],
+   ['Câbles détectés sur sessions validées',validatedDetectedCables],
+   ['Mètres détectés sur sessions validées',meters(validatedDetectedMeters)],
+   ['Réels validés (plans associés)',realCables],
+   ['Mètres réels validés',meters(realMeters)],['Plans',r.plans?.join(', ')]
+  ]));
+  add(section('Plans associés'));
+  let table=detailTable(['Plan','Objectif','Longueur','Détectés plan','Réels validés plan','Mètres détectés plan','Mètres réels plan','Statut'],plans,p=>{
+   const length=Number(p.length)||0;
+   return [p.wo,p.target,p.length==null?'—':p.length+' m',p.detected,p.real==null?'—':p.real,
+    meters((Number(p.detected)||0)*length),p.real==null?'—':meters(Number(p.real)*length),p.status];
+  });
+  table.querySelectorAll('tbody tr').forEach((tr,i)=>{if(i<plans.length){tr.className='selectable';tr.onclick=()=>showPlan(machine,plans[i].wo)}});add(table);
+ }catch(e){add(node('div','Impossible de charger les métriques de la bobine : '+e.message,'alert'))}
+}
+$('close-detail').onclick=()=>$('drawer').classList.add('hidden');$('drawer').onclick=e=>{if(e.target===$('drawer'))$('drawer').classList.add('hidden')};
+function closeAdminDrawer(){ $('admin-drawer').classList.add('hidden'); $('admin-drawer-frame').src='about:blank'; loadCatalog(); }
+$('close-admin-drawer').onclick=closeAdminDrawer;
+$('admin-drawer').onclick=e=>{if(e.target===$('admin-drawer'))closeAdminDrawer()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){ $('drawer').classList.add('hidden'); if(!$('admin-drawer').classList.contains('hidden'))closeAdminDrawer(); }});
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tabChange(b.dataset.tab));$('machine-filter').onchange=renderTable;$('status-filter').onchange=renderTable;for(const id of ['sort-plan','filter-type','filter-color'])$(id).onchange=renderTable;$('filter-length').oninput=renderTable;$('sort-filter').onchange=renderTable;$('group-command').onchange=renderTable;$('search').oninput=renderTable;
+$('date-from').onchange=renderTable;$('date-to').onchange=renderTable;
+$('date-today').onclick=()=>{const d=localDay(new Date());$('date-from').value=d;$('date-to').value=d;renderTable()};
+$('date-yesterday').onclick=()=>{const d=new Date();d.setDate(d.getDate()-1);const yesterday=localDay(d);$('date-from').value=yesterday;$('date-to').value=yesterday;renderTable()};
+$('date-week').onclick=()=>{const now=new Date(),monday=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(now.getDay()+6)%7);
+ const sunday=new Date(monday.getFullYear(),monday.getMonth(),monday.getDate()+6);
+ $('date-from').value=localDay(monday);$('date-to').value=localDay(sunday);renderTable()};
+$('date-all').onclick=()=>{$('date-from').value='';$('date-to').value='';renderTable()};
+$('reset-catalog-filters').onclick=()=>{
+ $('machine-filter').value='all';$('search').value='';$('status-filter').value='';
+ $('sort-filter').value='recent';$('sort-plan').value='desc';$('filter-type').value='';$('filter-color').value='';$('filter-length').value='';$('group-command').checked=true;
+ $('date-from').value='';$('date-to').value='';renderTable();
+};
+$('refresh').onclick=()=>{loadLive();loadCatalog()};
+$('load-events').onclick=async()=>{let machine=$('machine-filter').value,wo=$('search').value.trim();if(machine==='all'){alert('Sélectionne Machine 1 ou Machine 2.');return}if(!/^[0-9][0-9-]{0,99}$/.test(wo)){alert('Saisis le numéro exact du plan (ex. 48779-41).');return}
+ try{let d=await api('/api/events?machine='+machine+'&wo='+encodeURIComponent(wo));state.events=(d.events||[]).map(x=>({...x,_machine:machine,machineLabel:machineName(machine)}));renderTable()}catch(e){alert('Journal indisponible : '+e.message)}};
+$('export-csv').onclick=()=>{let cols=fields[state.tab],data=state.rows;const quote=v=>{if(Array.isArray(v))v=v.join(' / ');v=v==null?'':String(v);if(/^[=+@\-\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+ let lines=[cols.map(x=>quote(x[0])).join(';'),...data.map(r=>cols.map(x=>quote(r[x[1]])).join(';'))];let blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='STARZ_'+state.tab+'_'+new Date().toISOString().slice(0,10)+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),3000)};
+
+// Gestion locale ASUS - aucune ecriture directe dans les bases de production.
+async function loadAdmin(){
+ try{let s=await api('/api/admin/status');state.admin=s;renderAdmin()}
+ catch(e){text('admin-help','Controle administrateur indisponible : '+e.message)}
+}
+function adminCurrent(){return state.admin.machines?.[$('admin-machine').value]||{ready:false,plan:false,command:false,reel:false,reason:'Service de gestion indisponible'}}
+function adminType(){return $('admin-type').value}
+function adminAllowed(type){
+ if (adminV5Remote()) return false;
+ const cap=adminCurrent();
+ if(type==='plan')return cap.plan===true||(cap.plan===undefined&&cap.ready===true);
+ return type==='command'?cap.command===true||cap.archive===true:type==='reel'?cap.reel===true:false
+}
+function syncAdminStatusFilter(){
+ const filter=$('admin-status-filter'),previous=filter.value,type=adminType();
+ const collection=type==='plan'?'plans':type==='command'?'commands':'reels';
+ const values=[...new Set((state.catalog[$('admin-machine').value]?.[collection]||[])
+  .map(x=>String(x.status||x.etat||x.statut||'').trim()).filter(Boolean))].sort();
+ filter.replaceChildren();
+ const all=node('option','Tous les états');all.value='';filter.append(all);
+ for(const value of values){const option=node('option',value.replaceAll('_',' '));option.value=value;filter.append(option)}
+ filter.value=values.includes(previous)?previous:'';
+}
+function renderAdmin(){
+ const m=$('admin-machine').value,type=adminType(),cap=adminCurrent();
+ const collection=type==='plan'?'plans':type==='command'?'commands':'reels';
+ const all=state.catalog[m]?.[collection]||[],q=$('admin-filter').value.trim().toLowerCase();
+ const allowed=adminAllowed(type);
+ refreshAdminV5();
+ text('admin-machine-status',machineName(m)+' : '+(cap.reason||'Non configure'));
+ text('admin-indicator',allowed?'Administration disponible':(adminV5Remote()?'Lecture seule à distance':'Modification désactivée'));
+ $('admin-indicator').className='status '+(allowed?'good':'warn');
+ const placeholders={plan:'Rechercher un plan (ex. 48848-24)',command:'Rechercher une commande',reel:'Rechercher une bobine'};
+ $('admin-filter').placeholder=placeholders[type];
+ text('admin-help',adminV5Remote()?'Accès Tailscale : consultation uniquement. Pour modifier, ouvrir http://127.0.0.1:8770 directement sur ASUS.':allowed?'Sélectionne une ligne à modifier. Les changements sont vérifiés puis journalisés sur la machine.':'Lecture seule : la machine n autorise pas encore les modifications '+({plan:'de plans',command:'de commandes',reel:'de bobines'})[type]+'.');
+ syncAdminStatusFilter();
+ const status=$('admin-status-filter').value;
+ let rows=all.filter(x=>{
+  const fields=[type==='plan'?x.wo:type==='command'?x.code:x.reel,x.code,x.type_cable,x.couleur,x.length,x.status,x.etat,x.statut];
+  return fields.some(v=>String(v??'').toLowerCase().includes(q));
+ });
+ if(status)rows=rows.filter(x=>String(x.status||x.etat||x.statut||'')===status);
+ if(type==='command'){
+  const showArchives=$('admin-show-archives').checked;
+  rows=rows.filter(x=>showArchives?x.archived===true:x.archived!==true);
+ }
+ rows.sort((a,b)=>{
+  if(type==='plan'){
+   const ad=activityDate(a),bd=activityDate(b);
+   if(ad&&bd&&ad!==bd)return ad>bd?-1:1;
+   if(Boolean(ad)!==Boolean(bd))return ad?-1:1;
+  }
+  if(type==='reel'){
+   const ad=String(a.last_used||''),bd=String(b.last_used||'');
+   if(ad!==bd)return bd.localeCompare(ad,'fr',{numeric:true});
+  }
+  return naturalCmp(String(type==='plan'?b.wo:type==='command'?b.code:b.reel||''),String(type==='plan'?a.wo:type==='command'?a.code:a.reel||''));
+ });
+ rows=rows.slice(0,300);
+ const root=$('admin-table');root.replaceChildren();let table=node('table'),head=node('thead'),tr=node('tr');
+ const columns=type==='plan'?['Plan','Longueur (m)','Quantité prévue','Détectés','Statut','Action']:type==='command'?['Commande','Type','Couleur','Statut','Plans','Action']:['Bobine','Statut','Plans associés','Sessions','Dernière utilisation','Action'];
+ for(const v of columns)tr.append(node('th',v));head.append(tr);table.append(head);
+ let body=node('tbody');if(!rows.length){let r=node('tr'),td=node('td','Aucun élément disponible pour cette recherche','empty');td.colSpan=columns.length;r.append(td);body.append(r)}
+ for(const item of rows){let r=node('tr');
+  const keys=type==='plan'?['wo','length','target','detected','status']:type==='command'?['code','type_cable','couleur','status','nb_plans']:['reel','status','plans','sessions','last_used'];
+  for(const key of keys){const display=(type==='plan'&&key==='status'&&item.status==='TERMINE'&&item.real==null)?'TERMINE (sans contrôle validé)':item[key];r.append(node('td',display));}
+  let action=node('td'),btn=node('button','Gérer','btn');btn.type='button';btn.addEventListener('click',()=>openFullAdmin(m,type,item));action.append(btn);r.append(action);body.append(r)}
+ table.append(body);root.append(table);
+ if(state.selectedAdmin && state.selectedAdmin.machine===m && state.selectedAdmin.type===type){
+  const id=type==='plan'?state.selectedAdmin.item.wo:type==='command'?state.selectedAdmin.item.code:state.selectedAdmin.item.reel;
+  const found=all.find(x=>String(type==='plan'?x.wo:type==='command'?x.code:x.reel||'')===String(id));
+  if(!found){state.selectedAdmin=null;$('admin-editor').classList.add('hidden')}
+ }
+}
+function addAdminField(label,id,value,type='text',step=''){
+ const holder=node('label','');holder.append(document.createTextNode(label+' '+String.fromCharCode(10)));
+ const input=node('input');input.id=id;input.type=type;if(type==='number'){input.min=step==='1'?'1':'0.001';input.step=step||'0.001'}
+ if(value!==undefined&&value!==null)input.value=value;holder.append(input);$('admin-fields').append(holder)
+}
+// STARZ_V8_6_GESTION_M2 : meme ecran administratif pour M1 et M2.
+function openFullAdmin(machine,type,item){
+  if(!['m1','m2'].includes(machine)||!['command','plan','reel'].includes(type))return;
+  const key=type==='plan'?item.wo:type==='command'?item.code:(item.reel||item.code_barres);
+  if(typeof key!=='string'&&typeof key!=='number')return;
+  const label=type==='plan'?'Plan':type==='command'?'Commande':'Bobine';
+  text('admin-drawer-title','Modifier '+label+' '+String(key));
+  text('admin-drawer-sub',machineName(machine)+' · Les protections de la machine restent actives');
+  $('admin-drawer-frame').src='/gestion?machine='+encodeURIComponent(machine)
+    +'&type='+encodeURIComponent(type)+'&key='+encodeURIComponent(String(key));
+  $('admin-drawer').classList.remove('hidden');
+}
+function selectAdmin(machine,type,item){
+ state.selectedAdmin={machine,type,item:{...item}};$('admin-editor').classList.remove('hidden');
+ requestAnimationFrame(() => $('admin-editor').scrollIntoView({behavior:'smooth',block:'center'}));
+ const fields=$('admin-fields');fields.replaceChildren();
+ let title,status='';
+ if(type==='plan'){title='Plan '+item.wo;status='Statut : '+val(item.status)+(item.status==='TERMINE'&&item.real==null?' (sans contrôle réel validé)':'')+' · Comptés : '+val(item.detected)+' · Réels : '+val(item.real);
+  addAdminField('Longueur (m)','admin-length',item.length,'number','0.001');addAdminField('Quantité prévue','admin-target',item.target,'number','1')}
+ if(type==='command'){title='Commande '+item.code;status='Type / couleur : '+val([item.type_cable,item.couleur].filter(Boolean).join(' / '));
+  addAdminField('Type','admin-command-type',item.type_cable);addAdminField('Couleur','admin-command-color',item.couleur);
+  addAdminField('Quantité totale','admin-command-total',item.total,'number','1');
+  addAdminField('Câbles par plan','admin-command-taille',item.taille,'number','1');
+  addAdminField('Longueur standard (m)','admin-command-metrage',item.metrage,'number','0.001');
+  status+=' · Nombre de plans inchangé : '+val(item.nb_plans)+' (sécurité).'+(item.archived===true?' · ARCHIVÉE':''); }
+ if(type==='reel'){title='Bobine '+item.reel;status='Plans associés : '+val(item.plans)+' · Statut : '+val(item.status);
+  addAdminField('Statut (DISPONIBLE ou TERMINE)','admin-reel-status',item.status)}
+ text('admin-edit-title',title);text('admin-edit-status',status);$('admin-error').textContent='';
+ fields.style.display=machine==='m1'?'none':'';
+ const can=adminAllowed(type),st=String(item.status||'').toUpperCase();
+ const active=type==='plan'&&['EN_COURS','EN COURS','ACTIVE','A_VERIFIER'].includes(st); /* STARZ_UI_FIX_V5_5_ACTIVE_COMMAND */
+ const planAllowed=type!=='plan'||(['EN_ATTENTE','A_CREER'].includes(st)&&Number(item.detected)===0&&Number(item.real||0)===0);
+ const commandAllowed=type!=='command'||(Number(item.completed)===0&&Number(item.detected)===0&&['EN ATTENTE','EN_ATTENTE'].includes(st));
+ const reelAllowed=type!=='reel'||['DISPONIBLE','TERMINE'].includes(st);
+ const hist=$('admin-correction-historique');
+ const histPossible=type==='command' && can && Number(item.nb_plans)>0 && Number(item.completed)===Number(item.nb_plans);
+ hist.classList.add('hidden');hist.disabled=true; // STARZ_SIMPLIFICATION_HISTORIQUE_V5_3 : une seule action Enregistrer
+ const closeAllowed=type==='plan' && ['SUSPENDU','EN_ATTENTE','A_CREER'].includes(st) && adminCurrent().close_plan===true && !adminV5Remote();
+ $('admin-save').disabled=machine==='m1'?false:(!can||active||!planAllowed||(!commandAllowed&&!histPossible)||!reelAllowed);
+ $('admin-save').textContent=machine==='m1'?'Ouvrir la gestion complète':(histPossible?'Enregistrer la correction':'Enregistrer la modification');
+ const archiveButton=$('admin-archive-command');
+ archiveButton.classList.add('hidden'); // Archivage masque : utilisateur veut la suppression reelle, non disponible en V5
+ archiveButton.textContent=item.archived===true?'Restaurer la commande':'Archiver la commande';
+ archiveButton.disabled=!adminCurrent().archive||(item.archived!==true&&(active||Number(item.nb_plans)<1||Number(item.completed)!==Number(item.nb_plans)||!['TERMINE','EN COURS'].includes(String(item.status||'').toUpperCase())));
+ $('admin-cancel-plan').classList.toggle('hidden',type!=='plan');
+ $('admin-delete-full').classList.toggle('hidden',machine!=='m1');
+ $('admin-archive-command').classList.toggle('hidden',machine==='m1');
+ $('admin-cancel-plan').classList.toggle('hidden',machine==='m1');
+ $('admin-close-plan').classList.toggle('hidden',type!=='plan');
+ $('admin-close-plan').disabled=!closeAllowed;
+ if(type==='plan'){
+  const noProduction=Number(item.detected)===0&&Number(item.real)===0&&Number(item.faults||0)===0&&['EN_ATTENTE','A_CREER'].includes(String(item.status||'').toUpperCase());
+  $('admin-cancel-plan').disabled=!can||!noProduction;
+ }
+ if(machine==='m1')text('admin-error','');
+ else if(!can)text('admin-error','Modification désactivée : '+adminCurrent().reason);
+ else if(type==='plan'&&active)text('admin-error','Plan en cours ou à vérifier. Arrêter et sécuriser la session avant modification.');
+ else if(type==='command'&&!commandAllowed&&!histPossible)text('admin-error','Commande avec production ou historique : modification globale bloquée.');
+ else if(type==='reel'&&!reelAllowed)text('admin-error','Bobine sans statut enregistré : vérification locale nécessaire.');
+ else if(type==='plan'){const noProduction=Number(item.detected)===0&&Number(item.real)===0&&Number(item.faults||0)===0&&['EN_ATTENTE','A_CREER'].includes(String(item.status||'').toUpperCase());if(!noProduction)text('admin-error','Annulation indisponible : plan déjà commencé. La longueur reste modifiable hors production.')}
+}
+function numOrZero(x){const n=Number(x);return Number.isFinite(n)?n:0}
+async function adminArchiveCommand(){
+ if(adminV5Remote()){text('admin-error','Accès Tailscale en lecture seule.');return}
+ const s=state.selectedAdmin;if(!s||s.type!=='command')return;
+ const item=s.item,m=s.machine,archive=item.archived!==true;
+ const action=archive?'archive_command':'restore_command';
+ if(archive&&!(Number(item.nb_plans)>0&&Number(item.completed)===Number(item.nb_plans)&&['TERMINE','EN COURS'].includes(String(item.status||'').toUpperCase()))){text('admin-error','Archivage refusé : tous les plans doivent être terminés.');return}
+ if(!adminCurrent().archive){text('admin-error','Archivage/restauration non autorisé sur cette machine.');return}
+ if(!window.confirm(archive?'ARCHIVER la commande '+item.code+' ?\nElle restera visible dans le filtre Archives et ne sera pas supprimée.':'RESTAURER la commande '+item.code+' ?'))return;
+ const payload={machine:m,action,code:item.code,reason:archive?'Archivage administrateur depuis ASUS':'Restauration administrateur depuis ASUS',expected:{status:String(item.status||''),nb_plans:Number(item.nb_plans||0),completed:Number(item.completed||0),archived:item.archived===true},changes:{}};
+ $('admin-archive-command').disabled=true;text('admin-error','Envoi et vérification sur la machine…');
+ try{
+  const resp=await fetch('/api/admin/command',{method:'POST',cache:'no-store',credentials:'same-origin',headers:{'Content-Type':'application/json','X-STARZ-Admin-CSRF':state.admin.csrf},body:JSON.stringify(payload)});
+  const result=await resp.json();if(!resp.ok||!result.applied)throw new Error(result.error||'Action non confirmée');
+  await loadCatalog();await loadAdmin();text('admin-help',(archive?'Commande archivée':'Commande restaurée')+' sur '+machineName(m));state.selectedAdmin=null;$('admin-editor').classList.add('hidden');
+ }catch(e){text('admin-error','Non confirmé : '+e.message);$('admin-archive-command').disabled=false}
+}
+async function adminExecute(action){
+ if(adminV5Remote()){text('admin-error','Accès Tailscale en lecture seule. Ouvrir le HUB local sur ASUS pour modifier.');return}
+ const s=state.selectedAdmin;if(!s)return;
+ const m=s.machine,type=s.type,item=s.item;
+ // Les raisons techniques sont journalisees automatiquement sans saisie.
+ const reason='Action administrative '+action+' depuis ASUS (motif automatique)';
+ let changes={},expected={},payload={machine:m,action,reason,expected,changes};
+ let description='';
+ if(type==='plan'){
+  payload.wo=item.wo;
+  const length=Number($('admin-length').value),target=Number($('admin-target').value);
+  expected={length:numOrZero(item.length),target:numOrZero(item.target),status:String(item.status||''),detected:numOrZero(item.detected),real:numOrZero(item.real)};
+  changes=action==='update_plan'?{length,target}:{};
+  payload.expected=expected;payload.changes=changes;
+  if(action==='update_plan'&&(!Number.isFinite(length)||length<=0||!Number.isInteger(target)||target<=0)){text('admin-error','Longueur et quantité prévue invalides');return}
+  description=action==='close_plan'?'CLÔTURER ADMINISTRATIVEMENT le plan '+item.wo+' (statut TERMINE) ?\n\nCompteur conservé : '+expected.detected+'. Réel validé : '+(item.real===null||item.real===undefined?'AUCUN':item.real)+'.\nAucune fabrication ou quantité réelle ne sera inventée. Cette opération empêche tout nouveau lancement de ce plan.':action==='cancel_plan'?'ANNULER le plan '+item.wo+' (sans effacer l’historique) ?':'MODIFIER '+item.wo+' : '+expected.length+' m → '+length+' m ; '+expected.target+' → '+target+' câbles ?';
+ }else if(type==='command'){
+  const isHistory=action==='correct_command_history';
+  payload.code=item.code;payload.action='update_command';
+  const typeCable=$('admin-command-type').value.trim(),color=$('admin-command-color').value.trim();
+  const total=Number($('admin-command-total').value),taille=Number($('admin-command-taille').value),metrage=Number(String($('admin-command-metrage').value).replace(',','.'));
+  if(!Number.isInteger(total)||total<=0||!Number.isInteger(taille)||taille<=0||!Number.isFinite(metrage)||metrage<=0){text('admin-error','Total, taille ou longueur invalides');return}
+  if(Math.ceil(total/taille)!==Number(item.nb_plans)){text('admin-error','Cette correction changerait le nombre de plans : fonction indisponible pour cette version');return}
+  changes={type_cable:typeCable,couleur:color,total,taille,metrage};
+  expected={type_cable:String(item.type_cable||''),couleur:String(item.couleur||''),total:Number(item.total),taille:Number(item.taille),metrage:Number(String(item.metrage).replace(',','.')),nb_plans:Number(item.nb_plans)};
+  if(isHistory){
+   if(Number(item.completed)!==Number(item.nb_plans)||Number(item.nb_plans)<1){text('admin-error','La correction historique exige tous les plans TERMINE');return}
+   if(total!==expected.total||taille!==expected.taille||Math.abs(metrage-expected.metrage)>1e-5){text('admin-error','La correction historique ne peut changer que le type et la couleur');return}
+   if(typeCable===expected.type_cable&&color===expected.couleur){text('admin-error','Aucun changement de type/couleur');return}
+   changes.correction_historique=true;
+   description='Confirmer la correction du type de la commande '+item.code+' ('+item.nb_plans+' plans) : '+expected.type_cable+' → '+typeCable+' ?\nLes quantités et l’historique restent inchangés.';
+  }else{description='MODIFIER la commande '+item.code+' et ses '+item.nb_plans+' plans jamais commencés ?'}
+  payload.expected=expected;payload.changes=changes;
+ }else{
+  payload.reel=item.reel;payload.action='update_reel';
+  const status=$('admin-reel-status').value.trim();
+  if(!status){text('admin-error','Le statut de la bobine est obligatoire');return}
+  changes={status};expected={status:String(item.status||'')};payload.expected=expected;payload.changes=changes;description='MODIFIER la bobine '+item.reel+' ?';
+ }
+ // STARZ_ADMIN_UI_V5_4_HISTORIQUE_SANS_DIALOGUE : action historique explicite en un clic, sans fenetre native eventuellement bloquee.
+ if(action==='cancel_plan'&&!window.confirm(description))return;
+ $('admin-save').disabled=true;$('admin-cancel-plan').disabled=true;$('admin-close-plan').disabled=true;text('admin-error','Envoi et vérification sur la machine…');
+ try{
+  const endpoint=type==='plan'?'/api/admin/plan':type==='command'?'/api/admin/command':'/api/admin/reel';
+  const resp=await fetch(endpoint,{method:'POST',cache:'no-store',credentials:'same-origin',headers:{'Content-Type':'application/json','X-STARZ-Admin-CSRF':state.admin.csrf},body:JSON.stringify(payload)});
+  const result=await resp.json();if(!resp.ok||!result.applied)throw new Error(result.error||'Modification non confirmée');
+  // Lire la valeur REELLEMENT enregistree avant d'afficher un succes.
+  await loadCatalog();await loadAdmin();
+  if(type==='command'&&action==='correct_command_history'){
+   const actual=(state.catalog[m]?.commands||[]).find(x=>String(x.code)===String(item.code));
+   if(!actual||String(actual.type_cable)!==String(changes.type_cable)||String(actual.couleur)!==String(changes.couleur)){
+    text('admin-error','API acceptee, mais la valeur enregistree n est pas encore confirmee. NE PAS recliquer ; actualiser le catalogue.');
+    $('admin-save').disabled=false;return;
+   }
+   text('admin-help','Correction ENREGISTREE sur '+machineName(m)+' : commande '+item.code+' -> '+actual.type_cable+' / '+actual.couleur+'. Ancienne valeur conservee dans le journal.');
+  }else{text('admin-help','Modification confirmee sur '+machineName(m));}
+  text('admin-action-result','Enregistré sur '+machineName(m)+' : '+(type==='plan'?item.wo:type==='command'?item.code:item.reel));
+  state.selectedAdmin=null;$('admin-editor').classList.add('hidden');
+ }catch(e){text('admin-error','Non confirmé : '+e.message+'. Actualiser le catalogue et verifier avant un nouvel essai.');$('admin-save').disabled=!adminAllowed(type);$('admin-close-plan').disabled=!(type==='plan'&&adminCurrent().close_plan===true&&['EN_ATTENTE','A_CREER','SUSPENDU'].includes(String(item.status||'')))}
+}
+$('admin-machine').onchange=()=>{state.selectedAdmin=null;$('admin-editor').classList.add('hidden');renderAdmin()};
+$('admin-type').onchange=()=>{state.selectedAdmin=null;$('admin-editor').classList.add('hidden');renderAdmin()};
+$('admin-show-archives').onchange=renderAdmin;
+$('admin-status-filter').onchange=renderAdmin;
+$('admin-open-workspace').onclick=()=>document.querySelector('.admin-v5-workspace').scrollIntoView({behavior:'smooth',block:'start'});
+$('admin-filter').oninput=renderAdmin;$('admin-refresh').onclick=async()=>{await loadAdmin();await loadCatalog()};
+$('admin-close').onclick=()=>{$('admin-editor').classList.add('hidden');state.selectedAdmin=null};
+$('admin-archive-command').onclick=adminArchiveCommand;
+$('admin-save').onclick=()=>{const s=state.selectedAdmin;if(!s)return;const key=s.type==='plan'?s.item.wo:s.type==='command'?s.item.code:s.item.reel;window.location.href='/gestion?machine='+encodeURIComponent(s.machine)+'&type='+encodeURIComponent(s.type)+'&key='+encodeURIComponent(key)};
+$('admin-delete-full').onclick=()=>{const s=state.selectedAdmin;if(!s)return;const key=s.type==='plan'?s.item.wo:s.type==='command'?s.item.code:s.item.reel;window.location.href='/gestion?machine='+encodeURIComponent(s.machine)+'&type='+encodeURIComponent(s.type)+'&key='+encodeURIComponent(key)};
+$('admin-cancel-plan').onclick=()=>adminExecute('cancel_plan');
+// STARZ ASUS V7.1: les actions M1 passent toutes par l'API V7.
+// L'ancien /api/admin/plan (close_plan) refuse certains plans meme lorsque
+ // leur statut peut etre modifie de facon controlee dans Gestion complete.
+async function terminerPlanM1V7(){
+ const s=state.selectedAdmin;
+ if(!s||s.type!=='plan'||s.machine!=='m1')return;
+ const original=s.item;
+ if(!['EN_ATTENTE','A_CREER','SUSPENDU'].includes(String(original.status||'').toUpperCase())){
+  text('admin-error','Ce plan ne peut pas etre termine depuis ce statut.');return;
+ }
+ const btn=$('admin-close-plan');btn.disabled=true;text('admin-error','');
+ try{
+  // Synchroniser juste avant la modification pour refuser les valeurs perimees.
+  const [rStatus,rCatalog]=await Promise.all([
+   fetch('/api/admin/status',{cache:'no-store'}),
+   fetch('/api/admin/full/catalog',{cache:'no-store'})
+  ]);
+  const status=await rStatus.json(), catalog=await rCatalog.json();
+  if(!rStatus.ok||!rCatalog.ok||!catalog.ok)throw Error(catalog.error||'Connexion administration M1 indisponible');
+  const plan=(catalog.plans||[]).find(p=>p.wo===original.wo);
+  if(!plan)throw Error('Plan introuvable; actualiser la liste.');
+  if(String(plan.status)!==String(original.status)||
+     Number(plan.length)!==Number(original.length)||
+     Number(plan.target)!==Number(original.target)){
+     throw Error('Le plan a change depuis son affichage. Actualiser avant de recommencer.');
+  }
+  const payload={machine:'m1',action:'plan_update',key:plan.wo,
+    expected:plan,changes:{length:Number(plan.length),target:Number(plan.target),status:'TERMINE'},confirmed:false};
+  const r=await fetch('/api/admin/full',{
+   method:'POST',cache:'no-store',credentials:'same-origin',
+   headers:{'Content-Type':'application/json','X-STARZ-Admin-CSRF':status.csrf||''},
+   body:JSON.stringify(payload)
+  });
+  const result=await r.json();
+  if(!r.ok||result.applied!==true)throw Error(result.error||'Reponse M1 non confirmee (HTTP '+r.status+')');
+  await loadCatalog();await loadAdmin();
+  text('admin-action-result','Plan '+plan.wo+' passe au statut TERMINE sur M1. Comptages conserves.');
+  state.selectedAdmin=null;$('admin-editor').classList.add('hidden');
+ }catch(e){
+  text('admin-error','Non confirme : '+e.message);
+ }finally{
+  // Ne pas reactiver en aveugle si l'operation a reussi ou si le statut a change.
+  if(state.selectedAdmin===s){btn.disabled=false;}
+ }
+}
+$('admin-close-plan').onclick=()=>{
+ const s=state.selectedAdmin;
+ if(s?.machine==='m1')return terminerPlanM1V7();
+ return adminExecute('close_plan');
+};
+const histBtn=node('button','Corriger le type historique','btn');
+histBtn.id='admin-correction-historique';histBtn.type='button';histBtn.classList.add('hidden');
+$('admin-save').parentNode.insertBefore(histBtn,$('admin-close').nextSibling);
+histBtn.onclick=()=>adminExecute('correct_command_history');
+
+
+// Gestion rapide V5 : affichage uniquement, aucune nouvelle operation sur les bases.
+function adminV5Remote(){return !['127.0.0.1','localhost','::1'].includes(window.location.hostname)}
+function refreshAdminV5(){
+ const remote=adminV5Remote();
+ const mode=$('admin-v5-access');mode.textContent=remote?'Connexion distante · lecture seule':'ASUS local · administration contrôlée';
+ mode.classList.toggle('admin-v5-readonly',remote);
+ const good=['m1','m2'].filter(m=>state.snap[m]?.ok===true);
+ text('admin-v5-connected',Object.keys(state.snap).length?String(good.length):'—');
+ const items=k=>good.flatMap(m=>Array.isArray(state.catalog[m]?.[k])?state.catalog[m][k]:[]);
+ text('admin-v5-orders',good.length?String(items('commands').length):'—');
+ text('admin-v5-pending',good.length?String(items('plans').filter(x=>['EN_ATTENTE','A_CREER'].includes(String(x.status||'').toUpperCase())).length):'—');
+ text('admin-v5-reels',good.length?String(items('reels').length):'—');
+ const v=$('admin-type').value;
+ const names={plan:'Gérer les plans',command:'Gérer les commandes',reel:'Gérer les bobines'};
+ text('admin-v5-title',names[v]);
+ document.querySelectorAll('[data-admin-select]').forEach(e=>e.classList.toggle('is-selected',e.dataset.adminSelect===v));
+}
+document.querySelectorAll('[data-admin-select]').forEach(btn=>btn.addEventListener('click',()=>{
+ $('admin-type').value=btn.dataset.adminSelect;
+ state.selectedAdmin=null;$('admin-editor').classList.add('hidden');$('admin-filter').value='';
+ tabChange('admin');refreshAdminV5();
+ document.querySelector('.admin-v5-workspace').scrollIntoView({behavior:'smooth',block:'start'});
+}));
+
+
+// STARZ Admin Pro V6 : ASUS relaie exclusivement les actions M1 V5 autorisees.
+const proState={wo:'',control:null,busy:false};
+const proTabs=['quality','profile','inspect'];
+const proValue=id=>$(id).value.trim();
+function proReady(){return !adminV5Remote()&&$('admin-machine').value==='m1'&&adminCurrent().ready===true&&!!state.admin.csrf}
+function proMessage(message,good=false){const e=$('pro-message');e.textContent=message||'';e.style.color=good?'#14643a':'#a22727'}
+function proOpen(name){
+ if(!proReady()){proMessage('Ouvrir ASUS local et sélectionner M1 avec administration active.');return}
+ for(const id of proTabs)$('pro-'+id).classList.toggle('hidden',id!==name);
+ proMessage('');
+ const selected=state.selectedAdmin;
+ if(name==='quality'&&selected?.machine==='m1'&&selected.type==='plan')$('pro-q-wo').value=selected.item.wo;
+ if(name==='inspect'&&selected?.machine==='m1'&&['plan','command'].includes(selected.type)){
+  $('pro-d-kind').value=selected.type;$('pro-d-key').value=selected.type==='plan'?selected.item.wo:selected.item.code;
+ }
+ $('admin-pro').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+async function proPost(action,key,expected,changes,reason){
+ if(!proReady())throw new Error('Administration M1 non disponible depuis ASUS local');
+ const payload={machine:'m1',action,key,reason,expected,changes};
+ const response=await fetch('/api/admin/pro',{method:'POST',cache:'no-store',credentials:'same-origin',
+   headers:{'Content-Type':'application/json','X-STARZ-Admin-CSRF':state.admin.csrf},body:JSON.stringify(payload)});
+ const result=await response.json();
+ if(!response.ok||!result.ok)throw new Error(result.error||('HTTP '+response.status));
+ return result;
+}
+function proQualityEnable(enable){for(const id of ['pro-q-real','pro-q-defects','pro-q-save'])$(id).disabled=!enable}
+$('pro-open-quality').onclick=()=>proOpen('quality');
+$('pro-open-profile').onclick=()=>proOpen('profile');
+$('pro-open-inspect').onclick=()=>proOpen('inspect');
+$('pro-q-wo').addEventListener('input',()=>{proState.control=null;proState.wo='';proQualityEnable(false);text('pro-q-current','')});
+$('pro-q-load').onclick=async()=>{
+ const wo=proValue('pro-q-wo');proQualityEnable(false);proState.control=null;proState.wo='';
+ if(!/^[A-Za-z0-9][A-Za-z0-9_./-]{0,99}-[1-9][0-9]*$/.test(wo)){proMessage('Numéro de plan invalide.');return}
+ if(!proReady()){proMessage('Sélectionner M1 sur ASUS local.');return}
+ $('pro-q-load').disabled=true;proMessage('');text('pro-q-current','Chargement du contrôle exact depuis M1…');
+ try{
+  const details=await api('/api/plan?machine=m1&wo='+encodeURIComponent(wo));const c=details.control;
+  if(!c||c.etat!=='CLOTURE')throw new Error('Le plan ne possède pas de contrôle qualité CLOTURE. Correction interdite.');
+  if(!['quantite_reelle','defauts','compteur_detecte'].every(k=>Number.isInteger(c[k])&&c[k]>=0))throw new Error('Valeurs du contrôle M1 invalides.');
+  proState.wo=wo;proState.control={quantite_reelle:c.quantite_reelle,defauts:c.defauts,compteur_detecte:c.compteur_detecte,etat:c.etat};
+  $('pro-q-real').value=c.quantite_reelle;$('pro-q-defects').value=c.defauts;
+  text('pro-q-current','Contrôle CLOTURE · Réel actuel : '+c.quantite_reelle+' · Défauts actuels : '+c.defauts+' · Détectés caméra (inchangés) : '+c.compteur_detecte);
+  proQualityEnable(true);
+ }catch(err){text('pro-q-current','');proMessage(err.message)}finally{$('pro-q-load').disabled=false}
+};
+$('pro-q-save').onclick=async()=>{
+ if(proState.busy)return;const e=proState.control,wo=proState.wo;
+ if(!e||wo!==proValue('pro-q-wo')){proMessage('Recharger le contrôle avant de corriger.');return}
+ const r=Number(proValue('pro-q-real')),d=Number(proValue('pro-q-defects'));
+ const reason='Correction qualite administrative depuis ASUS (automatique)';
+ if(!Number.isInteger(r)||r<0||r>5000000||!Number.isInteger(d)||d<0||d>r){proMessage('Quantités invalides : défauts <= réel, entiers positifs.');return}
+ if(r===e.quantite_reelle&&d===e.defauts){proMessage('Aucune correction à enregistrer.');return}
+ proState.busy=true;proQualityEnable(false);proMessage('Enregistrement sur M1…');
+ try{
+  const res=await proPost('correct_quality',wo,e,{quantite_reelle:r,defauts:d,motif:reason},reason);
+  if(!res.applied)throw new Error('Correction non confirmée');
+  // Relecture exacte avant confirmation, jamais seulement une reponse HTTP 200.
+  const after=await api('/api/plan?machine=m1&wo='+encodeURIComponent(wo));const c=after.control;
+  if(!c||c.quantite_reelle!==r||c.defauts!==d||c.compteur_detecte!==e.compteur_detecte){
+   proMessage('M1 a accepté la demande, mais la relecture ne confirme pas encore la correction. Ne pas recliquer ; rafraîchir le contrôle.');return;
+  }
+  proState.control={quantite_reelle:r,defauts:d,compteur_detecte:e.compteur_detecte,etat:'CLOTURE'};
+  text('pro-q-current','Correction vérifiée · Réel : '+r+' · Défauts : '+d+' · Caméra intacte : '+e.compteur_detecte);
+  proMessage('Correction qualité enregistrée et vérifiée sur M1. Anciennes valeurs dans le journal.',true);
+  await loadCatalog();
+ }catch(err){proMessage('Non confirmé : '+err.message+' · Vérifier avant toute nouvelle tentative.')}finally{proState.busy=false;proQualityEnable(!!proState.control)}
+};
+$('pro-r-save').onclick=async()=>{
+ if(proState.busy)return;
+ const code=proValue('pro-r-code');
+ const changes={code_barres:code,reference_fournisseur:proValue('pro-r-ref'),type_cable:proValue('pro-r-type'),
+  couleur:proValue('pro-r-color'),emplacement:proValue('pro-r-location'),statut:$('pro-r-status').value,notes:proValue('pro-r-notes')};
+ const reason='Creation fiche bobine administrative depuis ASUS (automatique)';
+ if(!/^[A-Za-z0-9][A-Za-z0-9_.:/ -]{0,119}$/.test(code)){proMessage('Code-barres invalide.');return}
+ proState.busy=true;$('pro-r-save').disabled=true;proMessage('Création de fiche sur M1…');
+ try{const res=await proPost('create_reel_profile',code,{},changes,reason);
+  if(!res.applied)throw new Error('Ecriture non confirmée');
+  proMessage('Fiche de bobine créée et confirmée par M1. Le scanner reste inchangé. Identifiant interne : '+String(res.result?.id||'non renvoyé'),true);
+ }catch(err){proMessage('Non confirmé : '+err.message+' · Ne pas recréer avant vérification.')}finally{proState.busy=false;$('pro-r-save').disabled=false}
+};
+$('pro-d-run').onclick=async()=>{
+ const key=proValue('pro-d-key'),kind=$('pro-d-kind').value;
+ const reason='Inspection des dependances depuis ASUS (automatique)';
+ if(!key||key.length>120){proMessage('Code invalide.');return}
+ if(proState.busy)return;
+ proState.busy=true;$('pro-d-run').disabled=true;proMessage('Inspection lecture seule sur M1…');text('pro-d-result','');
+ try{const data=await proPost(kind==='plan'?'inspect_delete_plan':'inspect_delete_command',key,{}, {},reason);
+  const r=data.result||{};
+  const lines=['INSPECTION UNIQUEMENT — AUCUNE SUPPRESSION',
+   'Objet : '+kind+' '+key,
+   'Plans liés : '+(r.nombre_plans??'—'),
+   'Sessions liées : '+(r.nombre_sessions??'—'),
+   'Compteur détecté : '+(r.compteur_detecte??'—'),
+   'Contrôles liés : '+(r.nombre_controles??'—'),
+   'Objectifs journaliers liés : '+(r.objectifs_journaliers??'—'),
+   'Utilisations de bobines : '+(r.utilisations_bobines??'—'),
+   'Blocages : '+(r.blocages?.length?r.blocages.join(' ; '):'aucun signalé'),
+   'Suppression sans dépendance potentiellement admissible : '+(r.suppression_directe_autorisable===true?'OUI (fonction non activée)':'NON')];
+  text('pro-d-result',lines.join('\n'));proMessage('Inspection terminée. Aucun enregistrement supprimé.',true);
+ }catch(err){proMessage('Inspection impossible : '+err.message)}finally{proState.busy=false;$('pro-d-run').disabled=false}
+};
+
+tabChange('plans');refreshAdminV5();loadLive();loadCatalog();loadAdmin();setInterval(loadLive,2500);setInterval(loadCatalog,22000);
+</script></body></html>

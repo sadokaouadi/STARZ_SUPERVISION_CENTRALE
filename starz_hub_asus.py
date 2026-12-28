@@ -422,6 +422,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_data(204, b'')
             if p == '/api/overview':
                 return self.send_data(200, overview(cfg))
+            if p == '/api/rendements-asus':
+                import starz_rendements_auto
+                return self.send_data(200, starz_rendements_auto.read())
             if p == '/api/catalog':
                 return self.send_data(200, catalog(cfg))
             if p == '/api/admin/status':
@@ -565,6 +568,19 @@ def main():
     srv = ThreadingHTTPServer(('127.0.0.1', 8770), Handler)
     srv.daemon_threads = True
     srv.cfg = cfg
+    try:
+        import starz_rendements_auto
+        def read_yield(cfg, machine, endpoint, **kw):
+            result=fetch_machine(cfg,machine,endpoint,**kw)
+            if endpoint.startswith('/api/plan?') and 'CACHE' in globals() and 'LOCK' in globals():
+                with LOCK:
+                    item=CACHE.get((machine,endpoint))
+                    if isinstance(item,tuple) and len(item)==2 and item[1] is result:
+                        CACHE.pop((machine,endpoint),None)
+            return result
+        starz_rendements_auto.start(cfg,read_yield)
+    except Exception as exc:
+        print('Rendements indisponibles',type(exc).__name__,flush=True)
     print('STARZ SUPERVISION CENTRALE - uniquement sur ASUS', flush=True)
     print('Ouvrir : http://127.0.0.1:8770/', flush=True)
     print('M1 :', cfg['machines']['m1']['url'], flush=True)

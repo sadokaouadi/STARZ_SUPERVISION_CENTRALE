@@ -4,3 +4,4 @@ __pycache__/
 *.bak_*
 SAUVEGARDE_*/
 sauvegardes_*/
+rendements_asus.sqlite3*
